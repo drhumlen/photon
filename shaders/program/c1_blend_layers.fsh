@@ -294,7 +294,7 @@ void main() {
 
         refracted_uv = uv +
             normal_tangent.xy * rcp(max(view_distance, 1.0)) *
-                min(layer_dist, 16.0) * (0.2 * REFRACTION_INTENSITY);
+                min(layer_dist, 12.0) * (0.15 * REFRACTION_INTENSITY);
 
         // Make sure the refracted fragment is behind the fragment position
         float depth_refracted = texture(depthtex1, refracted_uv).x;
@@ -303,10 +303,20 @@ void main() {
 
         // Cheap chromatic aberration for delicious water look
         vec3 refracted_color;
-        float aberration_strength = 0.005 * REFRACTION_INTENSITY;
+        float aberration_strength = 0.004 * REFRACTION_INTENSITY;
         refracted_color.r = texture(colortex0, (refracted_uv + normal_tangent.xy * aberration_strength) * taau_render_scale).r;
         refracted_color.g = texture(colortex0, refracted_uv * taau_render_scale).g;
         refracted_color.b = texture(colortex0, (refracted_uv - normal_tangent.xy * aberration_strength) * taau_render_scale).b;
+
+        // Fresnel-based blue tinting for enhanced water realism
+        float fresnel = pow(1.0 - max(dot(vec3(0.0, 1.0, 0.0), -direction_world), 0.0), 2.0);
+        vec3 blue_tint = vec3(0.1, 0.3, 0.7);
+        refracted_color = mix(refracted_color, blue_tint, fresnel * 0.1);
+
+        // Subtle light absorption based on layer thickness
+        float absorption_factor = min(layer_dist * 0.01, 0.3);
+        refracted_color *= mix(vec3(1.0), vec3(0.8, 0.9, 1.0), absorption_factor);
+
         fragment_color = refracted_color;
     }
 #endif

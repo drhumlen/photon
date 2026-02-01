@@ -163,6 +163,11 @@ vec3 get_water_normal(
     vec3 normal = vec3(wave1 - wave0, wave2 - wave0, h);
     normal.xy *= normal_influence;
 
+    // Add micro-details for finer surface texture
+    vec2 micro_coord = coord * 0.05 + vec2(0.0, t * 0.1);
+    vec2 micro_noise = (texture(noisetex, micro_coord).xy - 0.5) * 0.02;
+    normal.xy += micro_noise;
+
     return normalize(normal);
 }
 
