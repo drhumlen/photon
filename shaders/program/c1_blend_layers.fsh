@@ -294,12 +294,20 @@ void main() {
 
         refracted_uv = uv +
             normal_tangent.xy * rcp(max(view_distance, 1.0)) *
-                min(layer_dist, 8.0) * (0.1 * REFRACTION_INTENSITY);
+                min(layer_dist, 16.0) * (0.2 * REFRACTION_INTENSITY);
 
         // Make sure the refracted fragment is behind the fragment position
         float depth_refracted = texture(depthtex1, refracted_uv).x;
         refracted_uv =
             mix(refracted_uv, uv, float(depth_refracted < front_depth));
+
+        // Cheap chromatic aberration for delicious water look
+        vec3 refracted_color;
+        float aberration_strength = 0.005 * REFRACTION_INTENSITY;
+        refracted_color.r = texture(colortex0, (refracted_uv + normal_tangent.xy * aberration_strength) * taau_render_scale).r;
+        refracted_color.g = texture(colortex0, refracted_uv * taau_render_scale).g;
+        refracted_color.b = texture(colortex0, (refracted_uv - normal_tangent.xy * aberration_strength) * taau_render_scale).b;
+        fragment_color = refracted_color;
     }
 #endif
 

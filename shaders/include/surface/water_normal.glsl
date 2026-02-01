@@ -30,10 +30,11 @@ void water_waves_setup(
 ) {
     const float wave_speed_still = 0.5 * WATER_WAVE_SPEED_STILL;
     const float wave_speed_flowing = 0.7 * WATER_WAVE_SPEED_FLOWING;
-    const float wave_angle = 30.0 * degree;
 
     t = (flowing_water ? wave_speed_flowing : wave_speed_still) *
         frameTimeCounter;
+
+    float wave_angle = 30.0 * degree + sin(t * 0.01) * 10.0 * degree;
 
     wave_dir =
         flowing_water ? flow_dir : vec2(cos(wave_angle), sin(wave_angle));
@@ -57,7 +58,7 @@ float get_water_height(vec2 coord, vec2 wave_dir, mat2 wave_rot, float t) {
 
     // Noise
     const float noise_frequency = 0.007;
-    const float noise_strength = 2.0;
+    const float noise_strength = 2.5;
 
     // Height variation
     const float height_variation_frequency = 0.001;
@@ -75,7 +76,7 @@ float get_water_height(vec2 coord, vec2 wave_dir, mat2 wave_rot, float t) {
     // Sample noise textures first (latency hiding)
 
     float[WATER_WAVE_ITERATIONS] wave_noise;
-    vec2 noise_coord = (coord + vec2(0.0, 0.25 * t)) * noise_frequency;
+    vec2 noise_coord = (coord + vec2(0.05 * t, 0.25 * t)) * noise_frequency;
     for (uint i = 0u; i < WATER_WAVE_ITERATIONS; ++i) {
         wave_noise[i] = texture(noisetex, noise_coord).y;
         noise_coord *= 2.5;
@@ -85,7 +86,7 @@ float get_water_height(vec2 coord, vec2 wave_dir, mat2 wave_rot, float t) {
     float height_variation_noise =
         texture(
             noisetex,
-            (coord + vec2(0.0, height_variation_scroll_speed * t)) *
+            (coord + vec2(0.02 * t, height_variation_scroll_speed * t)) *
                 height_variation_frequency
         )
             .y;
